@@ -1,0 +1,97 @@
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">My Products</h1>
+    <button (click)="showForm.set(!showForm())"
+            class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition text-sm font-medium">
+      {{ showForm() ? 'Cancel' : '+ Add Product' }}
+    </button>
+  </div>
+
+  @if (showForm()) {
+    <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+      <h2 class="font-bold text-gray-900 mb-4">New Product</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+          <input type="text" [(ngModel)]="form.name" (input)="generateSlug()"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Slug</label>
+          <input type="text" [(ngModel)]="form.slug"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Price (EGP)</label>
+          <input type="number" [(ngModel)]="form.price"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Stock</label>
+          <input type="number" [(ngModel)]="form.stock"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+          <select [(ngModel)]="form.category"
+                  class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Select category</option>
+            @for (cat of categories(); track cat._id) {
+              <option [value]="cat._id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <textarea [(ngModel)]="form.description" rows="3"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+      </div>
+      <button (click)="onSubmit()" [disabled]="isSubmitting()"
+              class="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition disabled:opacity-50">
+        {{ isSubmitting() ? 'Saving...' : 'Save Product' }}
+      </button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else if (products().length === 0) {
+    <p class="text-center text-gray-400 py-16">No products yet. Add your first product!</p>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-100">
+          <tr>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Product</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Price</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Stock</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Status</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          @for (product of products(); track product._id) {
+            <tr class="hover:bg-gray-50 transition">
+              <td class="px-4 py-3 font-medium text-gray-800">{{ product.name }}</td>
+              <td class="px-4 py-3 text-gray-600">{{ product.price }} EGP</td>
+              <td class="px-4 py-3 text-gray-600">{{ product.stock }}</td>
+              <td class="px-4 py-3">
+                <span [class]="product.isActive ? 'text-green-600 bg-green-50' : 'text-red-500 bg-red-50'"
+                      class="px-2 py-0.5 rounded-full text-xs font-medium">
+                  {{ product.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button (click)="deleteProduct(product._id)"
+                        class="text-red-400 hover:text-red-600 text-xs hover:underline">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

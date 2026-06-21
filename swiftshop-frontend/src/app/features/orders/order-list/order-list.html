@@ -1,0 +1,37 @@
+<div class="max-w-4xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-900 mb-8">My Orders</h1>
+
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else if (orders().length === 0) {
+    <div class="text-center py-20">
+      <div class="text-6xl mb-4">📦</div>
+      <p class="text-gray-500 text-lg mb-6">No orders yet</p>
+      <a routerLink="/products"
+         class="inline-block bg-indigo-600 text-white px-6 py-2.5 rounded-lg hover:bg-indigo-700 transition">
+        Start Shopping
+      </a>
+    </div>
+  } @else {
+    <div class="space-y-4">
+      @for (order of orders(); track order._id) {
+        <a [routerLink]="['/orders', order._id]"
+           class="block bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <p class="font-bold text-gray-900">{{ order.orderNumber }}</p>
+              <p class="text-sm text-gray-500 mt-0.5">{{ order.items.length }} item(s) · {{ order.total }} EGP</p>
+              <p class="text-xs text-gray-400 mt-0.5">{{ order.createdAt | date:'mediumDate' }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span [class]="'px-3 py-1 rounded-full text-xs font-medium ' + getStatusColor(order.orderStatus)">
+                {{ order.orderStatus | titlecase }}
+              </span>
+              <span class="text-indigo-600 text-sm">View →</span>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

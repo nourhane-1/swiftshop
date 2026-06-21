@@ -1,0 +1,84 @@
+<!-- Dynamic Banner Slider -->
+@if (banners().length > 0) {
+  <section class="relative overflow-hidden">
+    @for (banner of banners(); track banner._id; let i = $index) {
+      @if (i === activeBannerIndex()) {
+        <div [class]="'bg-gradient-to-br ' + banner.bgColor + ' text-white py-20 px-4 transition-all duration-500'">
+          <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">{{ banner.title }}</h1>
+            <p class="text-white/80 text-lg mb-8">{{ banner.subtitle }}</p>
+            <a [routerLink]="banner.buttonLink"
+               class="inline-block bg-white text-indigo-600 font-semibold px-8 py-3 rounded-full hover:bg-indigo-50 transition">
+              {{ banner.buttonText }}
+            </a>
+          </div>
+        </div>
+      }
+    }
+
+    <!-- Dots -->
+    @if (banners().length > 1) {
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+        @for (banner of banners(); track banner._id; let i = $index) {
+          <button (click)="activeBannerIndex.set(i)"
+                  [class]="i === activeBannerIndex()
+                    ? 'w-6 h-2 bg-white rounded-full transition-all'
+                    : 'w-2 h-2 bg-white/50 rounded-full transition-all'">
+          </button>
+        }
+      </div>
+    }
+  </section>
+} @else {
+  <!-- Default Hero لو مفيش banners -->
+  <section class="bg-gradient-to-br from-indigo-600 to-purple-700 text-white py-20 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">Shop Smarter with SwiftShop</h1>
+      <p class="text-indigo-100 text-lg mb-8">Thousands of products, delivered fast to your door.</p>
+      <a routerLink="/products"
+         class="inline-block bg-white text-indigo-600 font-semibold px-8 py-3 rounded-full hover:bg-indigo-50 transition">
+        Shop Now
+      </a>
+    </div>
+  </section>
+}
+
+<!-- Featured Products -->
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Featured Products</h2>
+    <a routerLink="/products" class="text-indigo-600 hover:underline text-sm">View all →</a>
+  </div>
+
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else if (featuredProducts().length === 0) {
+    <p class="text-center text-gray-400 dark:text-gray-500 py-12">No products yet. Check back soon!</p>
+  } @else {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      @for (product of featuredProducts(); track product._id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  }
+</section>
+
+<!-- Why SwiftShop -->
+<section class="bg-gray-50 dark:bg-gray-800 py-12 px-4">
+  <div class="max-w-7xl mx-auto text-center">
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">Why SwiftShop?</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      @for (feature of [
+        {icon: '🚀', title: 'Fast Delivery', desc: 'Get your orders delivered quickly and reliably.'},
+        {icon: '🔒', title: 'Secure Payments', desc: 'Multiple payment methods, all fully secured.'},
+        {icon: '⭐', title: 'Top Quality', desc: 'Verified sellers and genuine product reviews.'}
+      ]; track feature.title) {
+        <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-sm">
+          <div class="text-3xl mb-3">{{ feature.icon }}</div>
+          <h3 class="font-semibold text-gray-800 dark:text-white mb-1">{{ feature.title }}</h3>
+          <p class="text-gray-500 dark:text-gray-400 text-sm">{{ feature.desc }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>

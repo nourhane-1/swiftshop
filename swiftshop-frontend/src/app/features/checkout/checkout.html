@@ -1,0 +1,218 @@
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">Checkout</h1>
+
+  @if (isLoading()) {
+    <div class="text-center py-20 text-gray-400">Loading...</div>
+  } @else if (!cart() || cart()!.items.length === 0) {
+    <div class="text-center py-20">
+      <div class="text-6xl mb-4">🛒</div>
+      <p class="text-gray-500 mb-4">Your cart is empty</p>
+      <a routerLink="/products" class="text-indigo-600 hover:underline">Browse Products</a>
+    </div>
+  } @else {
+
+    <!-- Steps -->
+    <div class="flex items-center gap-4 mb-8">
+      <div class="flex items-center gap-2">
+        <div [class]="currentStep() >= 1
+          ? 'w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+          : 'w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-sm font-bold'">1</div>
+        <span [class]="currentStep() >= 1 ? 'text-sm font-medium text-indigo-600' : 'text-sm text-gray-400'">Shipping</span>
+      </div>
+      <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
+      <div class="flex items-center gap-2">
+        <div [class]="currentStep() >= 2
+          ? 'w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+          : 'w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-sm font-bold'">2</div>
+        <span [class]="currentStep() >= 2 ? 'text-sm font-medium text-indigo-600' : 'text-sm text-gray-400'">Payment</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Step 1: Shipping -->
+        @if (currentStep() === 1) {
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Shipping Address</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Street Address</label>
+                <input type="text" [(ngModel)]="street"
+                       class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                       placeholder="123 Main Street" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">City</label>
+                <input type="text" [(ngModel)]="city"
+                       class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                       placeholder="Cairo" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Country</label>
+                <input type="text" [(ngModel)]="country"
+                       class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                       placeholder="Egypt" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
+                <input type="tel" [(ngModel)]="phone"
+                       class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                       placeholder="01000000000" />
+              </div>
+            </div>
+
+            @if (errorMessage()) {
+              <div class="mt-4 bg-red-50 text-red-600 text-sm rounded-lg p-3">{{ errorMessage() }}</div>
+            }
+
+            <button (click)="nextStep()"
+                    class="mt-6 w-full bg-indigo-600 text-white font-medium py-3 rounded-lg hover:bg-indigo-700 transition">
+              Continue to Payment →
+            </button>
+          </div>
+        }
+
+        <!-- Step 2: Payment -->
+        @if (currentStep() === 2) {
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Payment Method</h2>
+
+            <div class="grid grid-cols-2 gap-3 mb-6">
+              @for (method of [
+                {value: 'cod', label: 'Cash on Delivery', icon: '💵'},
+                {value: 'card', label: 'Credit Card', icon: '💳'},
+                {value: 'paypal', label: 'PayPal', icon: '🅿️'},
+                {value: 'wallet', label: 'Wallet', icon: '👛'}
+              ]; track method.value) {
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment" [value]="method.value"
+                         [(ngModel)]="paymentMethod"
+                         (change)="onPaymentMethodChange()"
+                         class="sr-only" />
+                  <div [class]="paymentMethod === method.value
+                    ? 'border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl p-4 text-center'
+                    : 'border-2 border-gray-200 dark:border-gray-600 rounded-xl p-4 text-center hover:border-indigo-300 transition'">
+                    <div class="text-2xl mb-1">{{ method.icon }}</div>
+                    <p [class]="paymentMethod === method.value
+                      ? 'text-sm font-medium text-indigo-600'
+                      : 'text-sm font-medium text-gray-600 dark:text-gray-400'">
+                      {{ method.label }}
+                    </p>
+                  </div>
+                </label>
+              }
+            </div>
+
+            <!-- Stripe Card Element -->
+            @if (paymentMethod === 'card') {
+              <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4">
+                <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Card Details</p>
+                <div id="stripe-card-element"
+                     class="border border-gray-300 dark:border-gray-500 rounded-lg px-4 py-3 bg-white dark:bg-gray-800">
+                </div>
+                <p class="text-xs text-gray-400 mt-2 flex items-center gap-1">
+                  🔒 Secured by Stripe
+                </p>
+              </div>
+            }
+
+            @if (errorMessage()) {
+              <div class="bg-red-50 text-red-600 text-sm rounded-lg p-3 mb-4">{{ errorMessage() }}</div>
+            }
+
+            <div class="flex gap-3">
+              <button (click)="currentStep.set(1)"
+                      class="flex-1 border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 font-medium py-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                ← Back
+              </button>
+              <button (click)="onSubmit()" [disabled]="isSubmitting()"
+                      class="flex-1 bg-indigo-600 text-white font-medium py-3 rounded-lg hover:bg-indigo-700 transition disabled:opacity-50">
+                {{ isSubmitting() ? 'Processing...' : 'Place Order 🎉' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Order Summary -->
+      <div class="space-y-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+          <h2 class="font-bold text-gray-900 dark:text-white mb-4">Order Summary</h2>
+          <div class="space-y-3 mb-4">
+            @for (item of cart()!.items; track item._id) {
+              <div class="flex items-center gap-3">
+                <img [src]="getProductImage(item)" [alt]="getProductName(item)"
+                     class="w-12 h-12 rounded-lg object-cover bg-gray-100 flex-shrink-0" />
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-gray-800 dark:text-white truncate">{{ getProductName(item) }}</p>
+                  <p class="text-xs text-gray-400">× {{ item.quantity }}</p>
+                </div>
+                <p class="text-sm font-bold text-gray-800 dark:text-white">{{ item.priceAtAdd * item.quantity }} EGP</p>
+              </div>
+            }
+          </div>
+
+          <!-- Coupon -->
+          <div class="border-t border-gray-100 dark:border-gray-700 pt-4 mb-4">
+            @if (!couponApplied()) {
+              <div class="flex gap-2">
+                <input type="text" [(ngModel)]="couponCode"
+                       placeholder="Coupon code"
+                       class="flex-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 uppercase" />
+                <button (click)="applyCoupon()" [disabled]="couponLoading()"
+                        class="bg-gray-800 dark:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition disabled:opacity-50">
+                  {{ couponLoading() ? '...' : 'Apply' }}
+                </button>
+              </div>
+              @if (couponError()) {
+                <p class="text-red-500 text-xs mt-1">{{ couponError() }}</p>
+              }
+            } @else {
+              <div class="flex items-center justify-between bg-green-50 dark:bg-green-900/20 rounded-lg px-3 py-2">
+                <div>
+                  <p class="text-green-600 text-sm font-medium">✓ {{ couponCode }} applied</p>
+                  <p class="text-green-500 text-xs">-{{ couponDiscount() }} EGP saved!</p>
+                </div>
+                <button (click)="removeCoupon()" class="text-gray-400 hover:text-red-500 text-xs">Remove</button>
+              </div>
+            }
+          </div>
+
+          <!-- Totals -->
+          <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+            <div class="flex justify-between">
+              <span>Subtotal</span><span class="text-gray-800 dark:text-white">{{ getSubtotal() }} EGP</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Shipping</span><span class="text-gray-800 dark:text-white">30 EGP</span>
+            </div>
+            @if (couponDiscount() > 0) {
+              <div class="flex justify-between text-green-600">
+                <span>Discount</span><span>-{{ couponDiscount() }} EGP</span>
+              </div>
+            }
+            <div class="flex justify-between text-base font-bold text-gray-900 dark:text-white pt-2 border-t border-gray-100 dark:border-gray-700">
+              <span>Total</span><span>{{ getTotal() }} EGP</span>
+            </div>
+          </div>
+        </div>
+
+        @if (currentStep() === 2) {
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-medium text-gray-800 dark:text-white">Shipping to</h3>
+              <button (click)="currentStep.set(1)" class="text-indigo-600 text-xs hover:underline">Edit</button>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">{{ street }}, {{ city }}, {{ country }}</p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">{{ phone }}</p>
+          </div>
+        }
+
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+          <p class="text-gray-400 text-xs">🔒 Secure & encrypted checkout</p>
+        </div>
+      </div>
+    </div>
+  }
+</div>

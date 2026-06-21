@@ -1,0 +1,12 @@
+# Dependencies
+swiftshop-backend/node_modules/
+swiftshop-frontend/node_modules/
+
+# Environment files
+swiftshop-backend/.env
+
+# Angular build
+swiftshop-frontend/dist/
+
+# Logs
+*.log

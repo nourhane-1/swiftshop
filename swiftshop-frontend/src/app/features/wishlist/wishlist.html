@@ -1,0 +1,22 @@
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-900 mb-8">My Wishlist</h1>
+
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else if (products().length === 0) {
+    <div class="text-center py-20">
+      <div class="text-6xl mb-4">❤️</div>
+      <p class="text-gray-500 text-lg mb-6">Your wishlist is empty</p>
+      <a routerLink="/products"
+         class="inline-block bg-indigo-600 text-white px-6 py-2.5 rounded-lg hover:bg-indigo-700 transition">
+        Browse Products
+      </a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      @for (product of products(); track product._id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  }
+</div>

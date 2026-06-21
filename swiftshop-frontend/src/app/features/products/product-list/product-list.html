@@ -1,0 +1,85 @@
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">All Products</h1>
+      @if (!isLoading()) {
+        <p class="text-gray-500 text-sm mt-1">{{ total() }} products found</p>
+      }
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white rounded-xl shadow-sm p-4 mb-8">
+    <div class="flex flex-col md:flex-row gap-3">
+
+      <!-- Search -->
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="onSearch()"
+        placeholder="Search products..."
+        class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+      />
+
+      <!-- Category Filter -->
+      <select [(ngModel)]="selectedCategory" (change)="onCategoryChange()"
+              class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-gray-600 md:w-48">
+        <option value="">All Categories</option>
+        @for (cat of categories(); track cat._id) {
+          <option [value]="cat._id">{{ cat.name }}</option>
+        }
+      </select>
+
+      <!-- Min Price -->
+      <input
+        type="number"
+        [(ngModel)]="minPrice"
+        placeholder="Min price"
+        class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm md:w-32"
+      />
+
+      <!-- Max Price -->
+      <input
+        type="number"
+        [(ngModel)]="maxPrice"
+        placeholder="Max price"
+        class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm md:w-32"
+      />
+
+      <!-- Search Button -->
+      <button (click)="onSearch()"
+              class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition text-sm font-medium">
+        Search
+      </button>
+
+      <!-- Clear -->
+      @if (searchTerm || selectedCategory || minPrice || maxPrice) {
+        <button (click)="clearFilters()"
+                class="text-gray-500 hover:text-red-500 text-sm px-2 transition">
+          Clear
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else if (products().length === 0) {
+    <div class="text-center py-20">
+      <div class="text-5xl mb-4">🔍</div>
+      <p class="text-gray-500 text-lg">No products found.</p>
+      <button (click)="clearFilters()" class="mt-4 text-indigo-600 hover:underline text-sm">
+        Clear filters
+      </button>
+    </div>
+  } @else {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      @for (product of products(); track product._id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  }
+</div>

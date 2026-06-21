@@ -1,0 +1,49 @@
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-900 mb-8">Manage Users</h1>
+
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-100">
+          <tr>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">User</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Role</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Status</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          @for (user of users(); track user._id) {
+            <tr class="hover:bg-gray-50 transition">
+              <td class="px-4 py-3">
+                <p class="font-medium text-gray-800">{{ user.name }}</p>
+                <p class="text-gray-400 text-xs">{{ user.email }}</p>
+              </td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-full text-xs font-medium capitalize">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                <span [class]="user.isActive ? 'text-green-600 bg-green-50' : 'text-red-500 bg-red-50'"
+                      class="px-2 py-0.5 rounded-full text-xs font-medium">
+                  {{ user.isActive ? 'Active' : 'Restricted' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                @if (user.isActive) {
+                  <button (click)="restrictUser(user._id)"
+                          class="text-red-400 hover:text-red-600 text-xs hover:underline">
+                    Restrict
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

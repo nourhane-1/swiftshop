@@ -1,0 +1,49 @@
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-900 mb-8">Manage Orders</h1>
+
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else if (orders().length === 0) {
+    <p class="text-center text-gray-400 py-16">No orders yet.</p>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-100">
+          <tr>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Order</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Total</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Status</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">Update</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          @for (order of orders(); track order._id) {
+            <tr class="hover:bg-gray-50 transition">
+              <td class="px-4 py-3">
+                <p class="font-medium text-gray-800">{{ order.orderNumber }}</p>
+                <p class="text-gray-400 text-xs">{{ order.createdAt | date:'mediumDate' }}</p>
+              </td>
+              <td class="px-4 py-3 text-gray-600">{{ order.total }} EGP</td>
+              <td class="px-4 py-3">
+                <span [class]="'px-2 py-0.5 rounded-full text-xs font-medium ' + getStatusColor(order.orderStatus)">
+                  {{ order.orderStatus | titlecase }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                <select (change)="updateStatus(order._id, $any($event.target).value)"
+                        [value]="order.orderStatus"
+                        class="border border-gray-200 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                  <option value="placed">Placed</option>
+                  <option value="processing">Processing</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

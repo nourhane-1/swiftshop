@@ -1,0 +1,105 @@
+<div class="max-w-4xl mx-auto px-4 py-10">
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Homepage Banners</h1>
+    <button (click)="showForm.set(true)"
+            class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition text-sm font-medium">
+      + Add Banner
+    </button>
+  </div>
+
+  @if (showForm()) {
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
+      <h2 class="font-bold text-gray-900 dark:text-white mb-4">
+        {{ editingId() ? 'Edit Banner' : 'New Banner' }}
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+          <input type="text" [(ngModel)]="form.title"
+                 class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subtitle</label>
+          <input type="text" [(ngModel)]="form.subtitle"
+                 class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Button Text</label>
+          <input type="text" [(ngModel)]="form.buttonText"
+                 class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Button Link</label>
+          <input type="text" [(ngModel)]="form.buttonLink"
+                 class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Background Color</label>
+          <select [(ngModel)]="form.bgColor"
+                  class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            @for (opt of bgOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Order</label>
+          <input type="number" [(ngModel)]="form.order"
+                 class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="mt-4">
+        <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Preview:</p>
+        <div [class]="'bg-gradient-to-br ' + form.bgColor + ' rounded-xl p-8 text-white text-center'">
+          <h2 class="text-2xl font-bold mb-2">{{ form.title || 'Banner Title' }}</h2>
+          <p class="text-white/80 mb-4">{{ form.subtitle || 'Banner subtitle goes here' }}</p>
+          <span class="inline-block bg-white text-indigo-600 px-4 py-2 rounded-full text-sm font-medium">
+            {{ form.buttonText }}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-4">
+        <button (click)="onSubmit()"
+                class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition text-sm font-medium">
+          {{ editingId() ? 'Update Banner' : 'Create Banner' }}
+        </button>
+        <button (click)="cancelForm()"
+                class="text-gray-500 px-4 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm">
+          Cancel
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else if (banners().length === 0) {
+    <p class="text-center text-gray-400 py-16">No banners yet. Add your first banner!</p>
+  } @else {
+    <div class="space-y-4">
+      @for (banner of banners(); track banner._id) {
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
+          <div [class]="'bg-gradient-to-br ' + banner.bgColor + ' p-6 text-white'">
+            <h3 class="text-xl font-bold">{{ banner.title }}</h3>
+            <p class="text-white/80 text-sm mt-1">{{ banner.subtitle }}</p>
+            <span class="inline-block mt-3 bg-white text-indigo-600 px-3 py-1 rounded-full text-xs font-medium">
+              {{ banner.buttonText }}
+            </span>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between">
+            <p class="text-xs text-gray-400">Order: {{ banner.order }} · Link: {{ banner.buttonLink }}</p>
+            <div class="flex gap-3">
+              <button (click)="editBanner(banner)"
+                      class="text-indigo-600 text-xs hover:underline">Edit</button>
+              <button (click)="deleteBanner(banner._id)"
+                      class="text-red-400 text-xs hover:underline">Delete</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,42 @@
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-900 mb-8">Seller Dashboard</h1>
+
+  @if (isLoading()) {
+    <app-loader></app-loader>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+      <div class="bg-white rounded-xl shadow-sm p-6 flex items-center gap-4">
+        <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-2xl">📦</div>
+        <div>
+          <p class="text-3xl font-bold text-gray-900">{{ stats().products }}</p>
+          <p class="text-gray-500 text-sm">Total Products</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm p-6 flex items-center gap-4">
+        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-2xl">🛒</div>
+        <div>
+          <p class="text-3xl font-bold text-gray-900">{{ stats().orders }}</p>
+          <p class="text-gray-500 text-sm">Total Orders</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <a routerLink="/seller/products"
+         class="bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition text-center group">
+        <div class="text-3xl mb-2">📝</div>
+        <p class="font-medium text-gray-800 group-hover:text-indigo-600">Manage Products</p>
+      </a>
+      <a routerLink="/seller/orders"
+         class="bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition text-center group">
+        <div class="text-3xl mb-2">📋</div>
+        <p class="font-medium text-gray-800 group-hover:text-indigo-600">Manage Orders</p>
+      </a>
+      <a routerLink="/products"
+         class="bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition text-center group">
+        <div class="text-3xl mb-2">🏪</div>
+        <p class="font-medium text-gray-800 group-hover:text-indigo-600">View Store</p>
+      </a>
+    </div>
+  }
+</div>
